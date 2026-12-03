@@ -1,0 +1,30 @@
+{
+  "schema_version": "0.1.0",
+  "synthetic": true,
+  "change_id": "chg-api-key-auth",
+  "baseline_estimate_id": "est-chg-api-key-r1",
+  "cohort": "team-workflow-v1",
+  "estimated_at": "2026-11-28T15:00:00Z",
+  "started_at": "2026-12-01T09:00:00Z",
+  "completed_at": "2026-12-05T09:00:00Z",
+  "effort_points": 15,
+  "size": "M",
+  "risk": "high",
+  "status": "completed",
+  "scope_changed": false,
+  "cycle_time_days": 4.0,
+  "execution_metrics": {
+    "model": null,
+    "agent": null,
+    "harness": null,
+    "elapsed_minutes": null,
+    "human_active_minutes": 110,
+    "input_tokens": null,
+    "output_tokens": null,
+    "iterations": 3,
+    "human_interventions": 2,
+    "verification_failures": 1,
+    "rework_cycles": 1,
+    "acceptance_passed": true
+  }
+}

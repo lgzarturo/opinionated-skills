@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes to the `opinionated-skills` catalog and repository infrastructure will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This repository uses two-level versioning: repository tags (`vX.Y.Z`) track catalog snapshots, while each skill tracks its own semantic version in `SKILL.md` (`metadata.version`).
+
+## [Unreleased]
+
+### Added
+
+- Established repository foundation documentation (`README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`).
+- Documented design principles, six-level quality standards, maturity lifecycle, two-level versioning, and five-phase migration roadmap under `docs/`.
+- Added zero-dependency static validator (`tools/validate_skills.py`) enforcing Agent Skills specification compliance and skill self-containment.
+- Added reference skill `engineering-effort-estimator` (`0.1.0`, `experimental`) with rubric, forecasting methodology, synthetic example assets, deterministic Python CLI (`scripts/estimate.py`), and unit test suite (`tests/test_estimate.py`).

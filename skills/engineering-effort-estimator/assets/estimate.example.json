@@ -1,0 +1,92 @@
+{
+  "schema_version": "0.1.0",
+  "synthetic": true,
+  "estimate_id": "est-chg-api-key-r1",
+  "change_id": "chg-api-key-auth",
+  "revision": 1,
+  "supersedes": null,
+  "created_at": "2026-11-28T15:00:00Z",
+  "cohort": "team-workflow-v1",
+  "change_type": "feature",
+  "title": "Add API key authentication for service endpoints",
+  "summary": "Introduce scoped API key authentication on backend service endpoints while keeping existing session authentication intact.",
+  "repository": {
+    "commit": "0000000000000000000000000000000000000000",
+    "dirty": false,
+    "status": "provisional"
+  },
+  "dimensions": {
+    "technical_complexity": 3,
+    "change_scope": 3,
+    "validation_complexity": 4,
+    "human_supervision": 3,
+    "uncertainty": 2
+  },
+  "effort_points": 15,
+  "size": "M",
+  "risk": "high",
+  "confidence": "medium",
+  "discovery_required": false,
+  "evidence": [
+    {
+      "id": "E01",
+      "area": "security",
+      "path": "src/security/WebSecurityConfig.kt",
+      "start_line": 45,
+      "end_line": 45,
+      "excerpt": "class WebSecurityConfig {"
+    },
+    {
+      "id": "E02",
+      "area": "contracts",
+      "path": "src/api/ServiceRoutes.kt",
+      "start_line": 12,
+      "end_line": 14,
+      "excerpt": "fun registerServiceRoutes()"
+    }
+  ],
+  "dimension_rationale": {
+    "technical_complexity": {
+      "rationale": "Requires an API key authentication filter and hashed key verification alongside existing session auth.",
+      "evidence_ids": ["E01"]
+    },
+    "change_scope": {
+      "rationale": "Impacts security filter chain, key storage adapter, and protected service route definitions.",
+      "evidence_ids": ["E01", "E02"]
+    },
+    "validation_complexity": {
+      "rationale": "Needs integration and security regression tests for valid, invalid, expired, and revoked keys.",
+      "evidence_ids": ["E01", "E02"]
+    },
+    "human_supervision": {
+      "rationale": "Requires human review of key storage hashing, header format, and authorization boundaries.",
+      "evidence_ids": ["E01"]
+    },
+    "uncertainty": {
+      "rationale": "Security entry points are clear; rate-limiting ownership between gateway and service needs confirmation.",
+      "evidence_ids": ["E02"]
+    }
+  },
+  "assumptions": [
+    "Existing browser session authentication remains unchanged."
+  ],
+  "exclusions": [
+    "Self-service API key rotation portal is excluded from this change."
+  ],
+  "unknowns": [
+    "Whether per-key rate limiting lives in the API gateway or inside this service."
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC01",
+      "criterion": "Protected service endpoints accept requests bearing a valid active API key.",
+      "verification": "Integration test sending an active API key and asserting 200 OK."
+    },
+    {
+      "id": "AC02",
+      "criterion": "Missing, invalid, or revoked API keys are rejected with 401 Unauthorized without leaking key data.",
+      "verification": "Integration test asserting 401 responses and sanitized error logs."
+    }
+  ],
+  "revision_notes": null
+}
