@@ -45,10 +45,23 @@
       "excerpt": "fun registerServiceRoutes()"
     }
   ],
+  "historical_precedents": [
+    {
+      "id": "P01",
+      "commit": "0000000000000000000000000000000000000000",
+      "unit_type": "merge",
+      "summary": "Added scoped bearer token filter and integration regression tests",
+      "matched_paths": ["src/security/WebSecurityConfig.kt"],
+      "total_files_changed": 9,
+      "commit_span_days": 2.45,
+      "relevance": "Comparable security filter-chain change and verification surface."
+    }
+  ],
   "dimension_rationale": {
     "technical_complexity": {
       "rationale": "Requires an API key authentication filter and hashed key verification alongside existing session auth.",
-      "evidence_ids": ["E01"]
+      "evidence_ids": ["E01"],
+      "precedent_ids": ["P01"]
     },
     "change_scope": {
       "rationale": "Impacts security filter chain, key storage adapter, and protected service route definitions.",

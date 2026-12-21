@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -429,6 +430,214 @@ class TestChronologicalBacktest(unittest.TestCase):
         self.assertLess(res["eep"]["median_abs_error"], res["baseline"]["median_abs_error"])
         self.assertLess(res["eep"]["pinball_loss_p85"], res["baseline"]["pinball_loss_p85"])
         self.assertLess(res["comparison"]["pinball_loss_p85_delta"], 0.0)
+
+
+class TestGitPrecedents(unittest.TestCase):
+    def _git(self, repo: Path, *args: str, date_iso: str | None = None) -> str:
+        env = os.environ.copy()
+        if date_iso is not None:
+            env["GIT_AUTHOR_DATE"] = date_iso
+            env["GIT_COMMITTER_DATE"] = date_iso
+        proc = subprocess.run(
+            ["git", "-C", str(repo), *args],
+            capture_output=True,
+            text=True,
+            env=env,
+            check=True,
+        )
+        return proc.stdout.strip()
+
+    def _init_repo(self, repo: Path) -> str:
+        self._git(repo, "init")
+        self._git(repo, "checkout", "-b", "main")
+        self._git(repo, "config", "user.email", "test@example.com")
+        self._git(repo, "config", "user.name", "EEE Test")
+        (repo / "src").mkdir(parents=True, exist_ok=True)
+        (repo / "tests").mkdir(parents=True, exist_ok=True)
+        (repo / "src" / "auth.py").write_text("def handle():\n    return True\n", encoding="utf-8")
+        (repo / "tests" / "test_auth.py").write_text("def test_handle():\n    assert True\n", encoding="utf-8")
+        self._git(repo, "add", ".")
+        self._git(repo, "commit", "-m", "chore: initial scaffold", date_iso="2026-10-01T10:00:00Z")
+        return self._git(repo, "rev-parse", "HEAD")
+
+    def test_merge_based_repo_precedents_cochanges_and_hotspots(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self._init_repo(repo)
+
+            # Merge 1: feat touching src/auth.py + tests/test_auth.py across 2 days.
+            self._git(repo, "checkout", "-b", "feat-token")
+            (repo / "src" / "auth.py").write_text(
+                "def handle():\n    return 'token'\n", encoding="utf-8"
+            )
+            self._git(repo, "add", "src/auth.py")
+            self._git(repo, "commit", "-m", "feat: check token", date_iso="2026-10-02T10:00:00Z")
+            (repo / "tests" / "test_auth.py").write_text(
+                "def test_handle():\n    assert 'token'\n", encoding="utf-8"
+            )
+            self._git(repo, "add", "tests/test_auth.py")
+            self._git(repo, "commit", "-m", "test: cover token", date_iso="2026-10-04T10:00:00Z")
+            self._git(repo, "checkout", "main")
+            self._git(
+                repo,
+                "merge",
+                "--no-ff",
+                "feat-token",
+                "-m",
+                "Merge pull request #1: token check",
+                date_iso="2026-10-04T12:00:00Z",
+            )
+
+            # Merge 2: fix touching src/auth.py + tests/test_auth.py across 1 day.
+            self._git(repo, "checkout", "-b", "fix-empty")
+            (repo / "src" / "auth.py").write_text(
+                "def handle(v=''):\n    return bool(v)\n", encoding="utf-8"
+            )
+            self._git(repo, "add", "src/auth.py")
+            self._git(repo, "commit", "-m", "fix: handle empty", date_iso="2026-10-10T09:00:00Z")
+            (repo / "tests" / "test_auth.py").write_text(
+                "def test_handle():\n    assert True\n    assert not False\n", encoding="utf-8"
+            )
+            self._git(repo, "add", "tests/test_auth.py")
+            self._git(repo, "commit", "-m", "test: empty case", date_iso="2026-10-11T09:00:00Z")
+            self._git(repo, "checkout", "main")
+            self._git(
+                repo,
+                "merge",
+                "--no-ff",
+                "fix-empty",
+                "-m",
+                "Merge pull request #2: fix empty token",
+                date_iso="2026-10-11T10:00:00Z",
+            )
+
+            res = eee.mine_git_precedents(
+                repo_path=repo,
+                target_paths=["src/auth.py"],
+                commit="HEAD",
+                since_days=90,
+            )
+            self.assertEqual(res["repository"]["workflow_style"], "merge_based")
+            self.assertGreaterEqual(res["repository"]["merge_commit_ratio"], 0.30)
+            self.assertEqual(len(res["precedents"]), 3)
+
+            merge_units = [p for p in res["precedents"] if p["unit_type"] == "merge"]
+            self.assertEqual(len(merge_units), 2)
+            self.assertTrue(all(m["touches_tests"] for m in merge_units))
+            self.assertTrue(any(abs((m["commit_span_days"] or 0.0) - 2.0) < 0.01 for m in merge_units))
+            self.assertTrue(any(abs((m["commit_span_days"] or 0.0) - 1.0) < 0.01 for m in merge_units))
+
+            cc_paths = [c["path"] for c in res["cochanged_files"]]
+            self.assertIn("tests/test_auth.py", cc_paths)
+
+            hotspot = res["hotspots"][0]
+            self.assertEqual(hotspot["path"], "src/auth.py")
+            self.assertEqual(hotspot["touch_count"], 3)
+            self.assertEqual(hotspot["fix_commit_count"], 1)
+            self.assertGreater(hotspot["total_churn_lines"], 0)
+
+    def test_linear_repo_reports_null_commit_span_and_warning(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            self._init_repo(repo)
+            (repo / "src" / "auth.py").write_text("def handle():\n    return 2\n", encoding="utf-8")
+            self._git(repo, "add", "src/auth.py")
+            self._git(repo, "commit", "-m", "feat: linear update", date_iso="2026-10-05T10:00:00Z")
+
+            res = eee.mine_git_precedents(repo_path=repo, target_paths=["src/auth.py"])
+            self.assertEqual(res["repository"]["workflow_style"], "linear_or_squash")
+            self.assertTrue(all(p["commit_span_days"] is None for p in res["precedents"]))
+            self.assertTrue(any("linear or squash" in w for w in res["warnings"]))
+
+    def test_target_path_security_rejections(self) -> None:
+        bad_paths = [
+            "../outside.py",
+            "/etc/passwd",
+            "C:\\Windows\\system32",
+            "src\\auth.py",
+            "-p",
+            "--all",
+            ".",
+            "",
+        ]
+        for bad in bad_paths:
+            norm, err = eee.validate_target_path(bad)
+            self.assertIsNone(norm, msg=f"expected rejection for {bad!r}")
+            self.assertIsNotNone(err, msg=f"expected error for {bad!r}")
+
+    def test_validate_historical_precedents_and_anti_leakage(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            base_commit = self._init_repo(repo)
+            (repo / "src" / "auth.py").write_text("def handle():\n    return 2\n", encoding="utf-8")
+            self._git(repo, "add", "src/auth.py")
+            self._git(repo, "commit", "-m", "feat: pinned commit", date_iso="2026-10-05T10:00:00Z")
+            pinned_commit = self._git(repo, "rev-parse", "HEAD")
+
+            (repo / "src" / "auth.py").write_text("def handle():\n    return 3\n", encoding="utf-8")
+            self._git(repo, "add", "src/auth.py")
+            self._git(repo, "commit", "-m", "feat: future commit", date_iso="2026-10-10T10:00:00Z")
+            future_commit = self._git(repo, "rev-parse", "HEAD")
+
+            def make_est(precedent_commit: str) -> dict[str, object]:
+                est = make_estimate(
+                    commit=pinned_commit,
+                    evidence=[
+                        {
+                            "id": "E01",
+                            "area": "implementation",
+                            "path": "src/auth.py",
+                            "start_line": 1,
+                            "end_line": 2,
+                            "excerpt": "def handle():",
+                        }
+                    ],
+                )
+                est["historical_precedents"] = [
+                    {
+                        "id": "P01",
+                        "commit": precedent_commit,
+                        "unit_type": "commit",
+                        "summary": "Initial scaffold",
+                        "matched_paths": ["src/auth.py"],
+                        "total_files_changed": 2,
+                        "commit_span_days": None,
+                        "relevance": "Same module.",
+                    }
+                ]
+                est["dimension_rationale"] = {
+                    "technical_complexity": {
+                        "rationale": "Comparable change.",
+                        "evidence_ids": ["E01"],
+                        "precedent_ids": ["P01"],
+                    }
+                }
+                return est
+
+            ok_res = eee.validate_estimate(make_est(base_commit), repo_path=repo)
+            self.assertTrue(ok_res["valid"], msg=ok_res["errors"])
+            self.assertEqual(ok_res["git_verification"]["verified_precedent_ids"], ["P01"])
+
+            missing_res = eee.validate_estimate(make_est("f" * 40), repo_path=repo)
+            self.assertFalse(missing_res["valid"])
+            self.assertTrue(any("not found" in e for e in missing_res["errors"]))
+
+            future_res = eee.validate_estimate(make_est(future_commit), repo_path=repo)
+            self.assertFalse(future_res["valid"])
+            self.assertTrue(any("not an ancestor" in e for e in future_res["errors"]))
+
+    def test_validate_precedent_ids_citation_check(self) -> None:
+        est = make_estimate()
+        est["dimension_rationale"] = {
+            "change_scope": {
+                "rationale": "Cites missing precedent.",
+                "evidence_ids": ["E01"],
+                "precedent_ids": ["P99"],
+            }
+        }
+        res = eee.validate_estimate(est)
+        self.assertFalse(res["valid"])
+        self.assertTrue(any("unknown precedent id 'P99'" in e for e in res["errors"]))
 
 
 if __name__ == "__main__":

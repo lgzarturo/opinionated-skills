@@ -34,13 +34,16 @@ Real project inputs (paths are illustrative):
 
 ```sh
 python scripts/estimate.py validate /path/to/estimate.json --repo /path/to/repo
+python scripts/estimate.py precedents --repo /path/to/repo --paths src/security/ src/api/ServiceRoutes.kt
 python scripts/estimate.py forecast /path/to/estimate.json /path/to/history.jsonl --planned-start 2026-12-01
 python scripts/estimate.py backtest /path/to/history.jsonl --cohort team-workflow-v1
 ```
 
 The bundled files under `assets/` are marked `"synthetic": true`, are provisional, and are intentionally excluded from forecast and backtest training data. Do not mix synthetic and real records.
 
-`validate` checks schema structure, rubric math, evidence references, and (with `--repo`) exact excerpts against committed files; it cannot prove semantic correctness, complete dependency discovery, or human judgment quality.
+`validate` checks schema structure, rubric math, evidence and precedent references, and (with `--repo`) exact excerpts and precedent ancestry against committed Git history; it cannot prove semantic correctness, complete dependency discovery, or human judgment quality.
+
+`precedents` mines historical Git change units, co-changed files, and hotspots for target paths to support *Outside View* calibration. Any reported `commit_span_days` is an indicative Git proxy only—never import it into `history.jsonl` or treat it as empirical `cycle_time_days`.
 
 ## Project Data Layout (Outside the Installed Skill)
 
@@ -76,4 +79,4 @@ Freeze the approved pre-start baseline and its forecast. Preserve later revision
 - Completed-only forecasts can be optimistic under censoring or frequent cancellations.
 - A skill provides instructions, not hard sandboxing; permission enforcement depends on the host runtime and human review.
 
-Methodology and references: see [references/rubric.md](references/rubric.md) and [references/forecasting.md](references/forecasting.md).
+Methodology and references: see [references/rubric.md](references/rubric.md), [references/precedents.md](references/precedents.md), and [references/forecasting.md](references/forecasting.md).
