@@ -1,0 +1,23 @@
+{
+  "target": {
+    "login_url": "https://extranet.example.com/",
+    "api_host": "api.example.com"
+  },
+  "environment": "staging",
+  "environment_conflict": "none",
+  "authorized_accounts": [
+    { "email": "qa.mfa@example.com", "type": "dedicated-test" }
+  ],
+  "destructive_tests": {
+    "allowed": true,
+    "pacing": "wait for natural lock expiry between phases",
+    "permanent_lock": "never trigger"
+  },
+  "otp": { "channel": "email", "provider": "twilio-verify+sendgrid" },
+  "access": {
+    "twilio_verify_console": "read-only, now",
+    "sendgrid_console": "read-only, now",
+    "source_repository": "later"
+  },
+  "browser_tooling": "claude-in-chrome-mcp"
+}
