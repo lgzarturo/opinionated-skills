@@ -22,6 +22,7 @@ The list below outlines logical categories for future growth. It is a **proposed
   - `code-quality-audit`
   - `technical-debt-assessment`
 - **Security (`security`)**
+  - `device-exposure-audit` *(active — `0.1.0`, `experimental`)*
   - `security-audit`
   - `dependency-security-audit`
   - `agent-security-audit`

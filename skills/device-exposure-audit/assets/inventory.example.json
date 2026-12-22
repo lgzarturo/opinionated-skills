@@ -1,0 +1,83 @@
+{
+  "synthetic": true,
+  "schema_version": 1,
+  "collected_at": "2030-03-10T15:00:00Z",
+  "platform": "windows",
+  "os_version": "Windows-11-example",
+  "home": "C:\\Users\\example",
+  "temp_dir": "C:\\Users\\example\\AppData\\Local\\Temp",
+  "elevated": true,
+  "antimalware": {
+    "product": "Microsoft Defender",
+    "realtime_enabled": true,
+    "tamper_protection": true,
+    "signature_updated_at": "2030-03-10T06:00:00Z",
+    "last_full_scan_at": "2029-08-01T10:00:00Z",
+    "last_quick_scan_at": "2030-03-08T09:00:00Z",
+    "detections": [],
+    "exclusions": {
+      "readable": true,
+      "paths": [
+        "C:\\Users\\example\\projects\\sample-app",
+        "C:\\Users\\example\\Downloads"
+      ],
+      "extensions": [],
+      "processes": []
+    }
+  },
+  "firewall": [
+    { "name": "Domain", "enabled": true },
+    { "name": "Private", "enabled": true },
+    { "name": "Public", "enabled": true }
+  ],
+  "accounts": [
+    {
+      "name": "example",
+      "enabled": true,
+      "password_required": true,
+      "is_admin": true,
+      "is_guest": false,
+      "uid": null,
+      "last_logon": "2030-03-10T14:00:00Z"
+    },
+    {
+      "name": "Guest",
+      "enabled": true,
+      "password_required": false,
+      "is_admin": false,
+      "is_guest": true,
+      "uid": null,
+      "last_logon": "2030-02-01T08:00:00Z"
+    }
+  ],
+  "persistence": [
+    {
+      "kind": "startup",
+      "name": "ExampleSync",
+      "command": "C:\\Program Files\\ExampleSync\\sync.exe --background",
+      "location": "HKU\\Run"
+    }
+  ],
+  "platform_controls": {},
+  "gaps": [],
+  "browser_extensions": [
+    {
+      "browser": "chrome",
+      "profile": "Default",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "name": "Example Page Helper",
+      "version": "1.2.3",
+      "broad_host_access": true,
+      "from_store": true
+    }
+  ],
+  "temp_scripts": [
+    {
+      "path": "C:\\Users\\example\\AppData\\Local\\Temp\\bundle-1a2b.tmp.js",
+      "size": 5120000,
+      "modified_at": "2030-03-09T12:00:00Z",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "head": "// example bundled application code"
+    }
+  ]
+}
