@@ -76,6 +76,7 @@ Skills are stored in a flat `skills/<skill-name>/` layout and organized logicall
 
 | Skill | Category | Version | Maturity | Description |
 | --- | --- | --- | --- | --- |
+| [`device-exposure-audit`](skills/device-exposure-audit/SKILL.md) | `security` | `0.1.0` | `experimental` | Read-only device compromise check for Windows, macOS, and Linux, plus breach and password exposure checks, account review, and login-event correlation. |
 | [`engineering-effort-estimator`](skills/engineering-effort-estimator/SKILL.md) | `engineering` | `0.1.0` | `experimental` | Evidence-based engineering effort estimation, scope revision tracking, empirical forecasting, and chronological backtesting. |
 
 Planned categories (`engineering`, `security`, `web-marketing`, `product-data`, `ai-engineering`) and the migration schedule are tracked in [docs/roadmap.md](docs/roadmap.md).
@@ -99,6 +100,7 @@ opinionated-skills/
 ├── tools/
 │   └── validate_skills.py
 └── skills/
+    ├── device-exposure-audit/
     └── engineering-effort-estimator/
 ```
 
@@ -128,6 +130,7 @@ Requires Python 3.10+ and Git (no external Python packages required):
 ```sh
 python tools/validate_skills.py
 python -m unittest discover -s skills/engineering-effort-estimator/tests -v
+python -m unittest discover -s skills/device-exposure-audit/tests -v
 ```
 
 ## Documentation

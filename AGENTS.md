@@ -35,6 +35,7 @@ Every `skills/<skill-name>/SKILL.md` MUST satisfy:
 
 | Skill | Category | Maturity | Entrypoint |
 | --- | --- | --- | --- |
+| `device-exposure-audit` | `security` | `experimental` | [skills/device-exposure-audit/SKILL.md](skills/device-exposure-audit/SKILL.md) |
 | `engineering-effort-estimator` | `engineering` | `experimental` | [skills/engineering-effort-estimator/SKILL.md](skills/engineering-effort-estimator/SKILL.md) |
 
 ## Verification Before Finishing Any Change
@@ -44,6 +45,7 @@ Run these commands from the repository root and confirm exit code `0`:
 ```sh
 python tools/validate_skills.py
 python -m unittest discover -s skills/engineering-effort-estimator/tests -v
+python -m unittest discover -s skills/device-exposure-audit/tests -v
 ```
 
 If you add or modify scripts in another skill, run that skill's `tests/` suite as well. Never report passing checks that were not actually executed.

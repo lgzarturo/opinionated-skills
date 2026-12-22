@@ -12,3 +12,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Documented design principles, six-level quality standards, maturity lifecycle, two-level versioning, and five-phase migration roadmap under `docs/`.
 - Added zero-dependency static validator (`tools/validate_skills.py`) enforcing Agent Skills specification compliance and skill self-containment.
 - Added reference skill `engineering-effort-estimator` (`0.1.0`, `experimental`) with rubric, forecasting methodology, synthetic example assets, deterministic Python CLI (`scripts/estimate.py`), and unit test suite (`tests/test_estimate.py`).
+- Added security skill `device-exposure-audit` (`0.1.0`, `experimental`): read-only device inventory for Windows, macOS, and Linux, deterministic assessment with explicit unknowns, k-anonymity breached-password check, and login-event correlation (`scripts/device_audit.py`, `tests/test_device_audit.py`).

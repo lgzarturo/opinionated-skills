@@ -44,6 +44,7 @@ Run the repository validator and all skill test suites from the repo root:
 ```sh
 python tools/validate_skills.py
 python -m unittest discover -s skills/engineering-effort-estimator/tests -v
+python -m unittest discover -s skills/device-exposure-audit/tests -v
 ```
 
 ## Commit Messages
